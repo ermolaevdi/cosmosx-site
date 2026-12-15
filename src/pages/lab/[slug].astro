@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import LabDetailView from '../../components/views/LabDetailView.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('lab', ({ data }) => data.lang === 'ru');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slugKey },
+    props: { entry }
+  }));
+}
+
+const { entry } = Astro.props;
+---
+<LabDetailView entry={entry} lang="ru" />

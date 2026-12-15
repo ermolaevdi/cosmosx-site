@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { fixTypography } from '../utils/typography';
+---
+
+<BaseLayout title="404" description="Страница не найдена / Page not found" lang="ru">
+  <section class="page-head" style="padding-top: 3rem; padding-bottom: 2.7rem;">
+    <div class="wrap">
+      <p class="mono muted" style="margin: 0 0 0.5rem; font-size: 0.85rem;">404</p>
+      <h1>Страница не найдена / Page not found</h1>
+      <p class="page-lead" style="margin-bottom: 0.5rem;">
+        {fixTypography('Похоже, эта ссылка осталась от старой версии сайта или в адресе опечатка.', 'ru')}
+      </p>
+      <p class="secondary" style="margin: 0 0 1.5rem; font-size: 0.94rem;">
+        This link may belong to an older version of the site or contain a typo.
+      </p>
+      <div class="inline-links">
+        <a href="/">{'Главная\u00A0(RU)'}</a>
+        <a href="/en/">{'Home\u00A0(EN)'}</a>
+        <a href="/radar/">{fixTypography('Заметки про роботов и ИИ', 'ru')}</a>
+        <a href="/lab/">Проекты</a>
+        <a href="/archive/">{'Архив\u00A02021–2024'}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

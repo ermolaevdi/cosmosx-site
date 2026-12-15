@@ -1,0 +1,284 @@
+---
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<!-- Desktop floating tooltip -->
+<div id="cx-tooltip" role="tooltip" aria-hidden="true"></div>
+
+<!-- Mobile bottom-sheet glossary drawer -->
+<div id="cx-sheet-backdrop" aria-hidden="true"></div>
+<div id="cx-sheet" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="sheet-head">
+    <span class="sheet-title" id="cx-sheet-title"></span>
+    <button type="button" class="sheet-close" id="cx-sheet-close" aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}>×</button>
+  </div>
+  <p id="cx-sheet-body" style="margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary);"></p>
+</div>
+
+<!-- Image & Video lightbox -->
+<div id="cx-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+  <button type="button" class="lightbox-close" id="cx-lightbox-close" aria-label={lang === 'ru' ? 'Закрыть' : 'Close'}>×</button>
+  <figure class="lightbox-frame">
+    <img id="cx-lightbox-img" src="" alt="" />
+    <video id="cx-lightbox-video" controls playsinline style="display: none;"></video>
+    <figcaption id="cx-lightbox-cap"></figcaption>
+  </figure>
+</div>
+
+<script is:inline>
+  (() => {
+    const isTouch = () => window.matchMedia('(max-width: 860px)').matches || window.matchMedia('(hover: none)').matches;
+
+    function initInteractiveUI() {
+      const tooltip = document.getElementById('cx-tooltip');
+      const backdrop = document.getElementById('cx-sheet-backdrop');
+      const sheet = document.getElementById('cx-sheet');
+      const sheetTitle = document.getElementById('cx-sheet-title');
+      const sheetBody = document.getElementById('cx-sheet-body');
+      const sheetClose = document.getElementById('cx-sheet-close');
+      const progress = document.getElementById('cx-read-progress');
+      const lb = document.getElementById('cx-lightbox');
+      const lbClose = document.getElementById('cx-lightbox-close');
+      const lbImg = document.getElementById('cx-lightbox-img');
+      const lbVideo = document.getElementById('cx-lightbox-video');
+      const lbCap = document.getElementById('cx-lightbox-cap');
+
+      function showDesktopTip(el) {
+        if (!tooltip) return;
+        const tip = el.getAttribute('data-tip');
+        if (!tip) return;
+        const label = el.getAttribute('data-term') || el.textContent?.trim() || '';
+        tooltip.textContent = '';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'tip-term';
+        titleEl.textContent = label;
+        tooltip.appendChild(titleEl);
+        tooltip.appendChild(document.createTextNode(tip));
+        tooltip.classList.add('visible');
+        tooltip.setAttribute('aria-hidden', 'false');
+
+        const rect = el.getBoundingClientRect();
+        const tipRect = tooltip.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(12, Math.min(left, window.innerWidth - tipRect.width - 12));
+        let top = rect.top - tipRect.height - 10;
+        if (top < 72) top = rect.bottom + 10;
+        top = Math.max(12, Math.min(top, window.innerHeight - tipRect.height - 12));
+
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${top}px`;
+      }
+
+      function hideDesktopTip() {
+        tooltip?.classList.remove('visible');
+        tooltip?.setAttribute('aria-hidden', 'true');
+      }
+
+      function openSheet(el) {
+        if (!sheet || !backdrop || !sheetTitle || !sheetBody) return;
+        const tip = el.getAttribute('data-tip');
+        if (!tip) return;
+        sheetTitle.textContent = el.getAttribute('data-term') || el.textContent?.trim() || '';
+        sheetBody.textContent = tip;
+        backdrop.classList.add('open');
+        sheet.classList.add('open');
+        sheet.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeSheet() {
+        backdrop?.classList.remove('open');
+        sheet?.classList.remove('open');
+        sheet?.setAttribute('aria-hidden', 'true');
+      }
+
+      function closeLightbox() {
+        lb?.classList.remove('open');
+        lb?.setAttribute('aria-hidden', 'true');
+        if (lbVideo) {
+          lbVideo.pause();
+          lbVideo.removeAttribute('src');
+        }
+        document.documentElement.style.overflow = '';
+      }
+
+      document.querySelectorAll('.term[data-tip]').forEach((el) => {
+        if (el.dataset.boundTip) return;
+        el.dataset.boundTip = '1';
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+
+        el.addEventListener('mouseenter', () => {
+          if (!isTouch()) showDesktopTip(el);
+        });
+        el.addEventListener('mouseleave', hideDesktopTip);
+        el.addEventListener('focus', () => {
+          if (!isTouch()) showDesktopTip(el);
+        });
+        el.addEventListener('blur', hideDesktopTip);
+        el.addEventListener('click', (e) => {
+          if (isTouch()) {
+            e.preventDefault();
+            openSheet(el);
+          }
+        });
+      });
+
+      sheetClose?.addEventListener('click', closeSheet);
+      backdrop?.addEventListener('click', closeSheet);
+      lbClose?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeLightbox();
+      });
+      lbVideo?.addEventListener('click', (e) => e.stopPropagation());
+      lb?.addEventListener('click', closeLightbox);
+
+      document.querySelectorAll('.prose figure img, .prose figure video, .photo-single img, .photo-pair img, .photo-trio img, .photo-split img, .game-item img, .bokugan-grid img, .mvp-screen-grid img, .lab-media-grid img').forEach((media) => {
+        if (media.dataset.boundZoom) return;
+        media.dataset.boundZoom = '1';
+        media.classList.add('zoomable');
+        media.addEventListener('click', (e) => {
+          if (!lb || !lbImg || !lbCap) return;
+          e.preventDefault();
+          const fig = media.closest('figure');
+          const cap = fig?.querySelector('figcaption')?.textContent || media.getAttribute('alt') || '';
+          lbCap.textContent = cap;
+          if (media.tagName.toLowerCase() === 'video' && lbVideo) {
+            const vidSrc = media.currentSrc || media.getAttribute('src') || media.querySelector('source')?.getAttribute('src') || '';
+            lbImg.style.display = 'none';
+            lbVideo.style.display = 'block';
+            lbVideo.setAttribute('src', vidSrc);
+            lbVideo.play?.().catch(() => {});
+          } else {
+            if (lbVideo) {
+              lbVideo.pause();
+              lbVideo.style.display = 'none';
+            }
+            lbImg.style.display = 'block';
+            lbImg.setAttribute('src', media.getAttribute('src') || '');
+            lbImg.setAttribute('alt', media.getAttribute('alt') || '');
+          }
+          requestAnimationFrame(() => {
+            lb.classList.add('open');
+            lb.setAttribute('aria-hidden', 'false');
+          });
+          document.documentElement.style.overflow = 'hidden';
+        });
+      });
+
+      if (progress) progress.style.width = '0%';
+      window.__cxHideOverlays = () => {
+        hideDesktopTip();
+        closeSheet();
+        closeLightbox();
+      };
+    }
+
+    if (!window.__cxGlobalListeners) {
+      window.__cxGlobalListeners = true;
+      document.addEventListener('astro:page-load', initInteractiveUI);
+      document.addEventListener('astro:before-preparation', () => window.__cxHideOverlays?.());
+      window.addEventListener('scroll', () => {
+        document.getElementById('cx-tooltip')?.classList.remove('visible');
+        const progress = document.getElementById('cx-read-progress');
+        if (!progress) return;
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 120 ? Math.min(100, Math.max(0, (doc.scrollTop / max) * 100)) : 0;
+        progress.style.width = `${pct}%`;
+      }, { passive: true });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') window.__cxHideOverlays?.();
+      });
+
+      // Gentle, unhurried inertia smooth scrolling for desktop wheel input
+      const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = () => window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(max-width: 860px)').matches;
+      let scrollTarget = window.scrollY;
+      let scrollCurrent = window.scrollY;
+      let scrollRaf = null;
+      let lastFrameTs = 0;
+
+      function stopSmoothScroll() {
+        if (scrollRaf !== null) {
+          cancelAnimationFrame(scrollRaf);
+          scrollRaf = null;
+        }
+      }
+
+      function hasScrollableParent(el, deltaY) {
+        let node = el;
+        while (node && node !== document.body && node !== document.documentElement) {
+          const style = window.getComputedStyle(node);
+          const oy = style.overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight + 2) {
+            if ((deltaY < 0 && node.scrollTop > 0) || (deltaY > 0 && node.scrollTop + node.clientHeight < node.scrollHeight - 1)) {
+              return true;
+            }
+          }
+          node = node.parentElement;
+        }
+        return false;
+      }
+
+      function tickSmoothScroll(ts) {
+        const dt = lastFrameTs ? Math.min(48, ts - lastFrameTs) : 16.67;
+        lastFrameTs = ts;
+        const alpha = 1 - Math.pow(1 - 0.095, dt / 16.67);
+        scrollCurrent += (scrollTarget - scrollCurrent) * alpha;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        scrollTarget = Math.max(0, Math.min(scrollTarget, maxScroll));
+
+        if (Math.abs(scrollTarget - scrollCurrent) < 0.45) {
+          window.scrollTo({ top: scrollTarget, behavior: 'instant' });
+          scrollRaf = null;
+          lastFrameTs = 0;
+          return;
+        }
+        window.scrollTo({ top: scrollCurrent, behavior: 'instant' });
+        scrollRaf = requestAnimationFrame(tickSmoothScroll);
+      }
+
+      window.addEventListener('wheel', (e) => {
+        if (prefersReduced() || !isFinePointer()) return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        if (document.getElementById('cx-lightbox')?.classList.contains('open')) return;
+        if (document.getElementById('cx-sheet')?.classList.contains('open')) return;
+        if (hasScrollableParent(e.target, e.deltaY)) return;
+
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 32;
+        else if (e.deltaMode === 2) dy *= window.innerHeight * 0.85;
+
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (maxScroll <= 0) return;
+
+        e.preventDefault();
+        if (scrollRaf === null) {
+          scrollCurrent = window.scrollY;
+          scrollTarget = window.scrollY;
+          lastFrameTs = 0;
+        }
+        scrollTarget = Math.max(0, Math.min(maxScroll, scrollTarget + dy * 0.88));
+        if (scrollRaf === null) {
+          scrollRaf = requestAnimationFrame(tickSmoothScroll);
+        }
+      }, { passive: false });
+
+      window.addEventListener('mousedown', stopSmoothScroll, { passive: true });
+      window.addEventListener('touchstart', stopSmoothScroll, { passive: true });
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+          stopSmoothScroll();
+        }
+      }, { passive: true });
+      document.addEventListener('astro:before-preparation', stopSmoothScroll);
+      document.addEventListener('astro:after-swap', stopSmoothScroll);
+    }
+  })();
+</script>
