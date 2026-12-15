@@ -1,0 +1,31 @@
+---
+import type { Lang } from '../i18n/ui';
+import { ui, localizedPath } from '../i18n/ui';
+import MetaRow from './MetaRow.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const rssHref = lang === 'en' ? '/en/rss.xml' : '/rss.xml';
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <MetaRow
+      items={[t.authorName, 'cosmosx.ru', '2021–2026']}
+      lang={lang}
+      class="mono footer-copy"
+    />
+
+    <div class="footer-nav">
+      <a href={localizedPath(lang, '/archive')}>{t.nav.archive.replace(/ /g, '\u00A0')}</a>
+      <a href={rssHref}>RSS</a>
+      <a href="https://github.com/ermolaevdi" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="mailto:ermolaevdi08@gmail.com">Email</a>
+      <a href="https://t.me/ermolaevdi" target="_blank" rel="noopener noreferrer">Telegram</a>
+    </div>
+  </div>
+</footer>

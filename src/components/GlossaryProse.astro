@@ -1,0 +1,17 @@
+---
+import type { Lang } from '../i18n/ui';
+import { annotateHtml } from '../utils/glossary';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const rendered = await Astro.slots.render('default');
+const annotated = annotateHtml(rendered, lang).replace(
+  /(<table\b[^>]*>[\s\S]*?<\/table>)/gi,
+  '<div class="table-scroll">$1</div>'
+);
+---
+
+<div class="prose" set:html={annotated} />

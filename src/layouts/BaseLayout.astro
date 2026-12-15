@@ -1,0 +1,77 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TooltipEngine from '../components/TooltipEngine.astro';
+import type { Lang } from '../i18n/ui';
+import { ui, switchLangPath } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang: Lang;
+  wideHeader?: boolean;
+}
+
+const { title, description, lang } = Astro.props;
+const t = ui[lang];
+const fullTitle = title === t.siteName ? `${t.authorName} – ${t.siteName}` : `${title} – ${t.siteName}`;
+const metaDesc = description ?? t.siteTagline;
+const currentPath = Astro.url.pathname;
+const ruUrl = new URL(switchLangPath(currentPath, 'ru'), Astro.site ?? 'https://cosmosx.ru').toString();
+const enUrl = new URL(switchLangPath(currentPath, 'en'), Astro.site ?? 'https://cosmosx.ru').toString();
+const rssHref = lang === 'en' ? '/en/rss.xml' : '/rss.xml';
+const fontCssUrl = 'https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDesc} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="alternate" hreflang="ru" href={ruUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`CosmosX (${lang.toUpperCase()})`} href={rssHref} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDesc} />
+    <meta property="og:type" content="website" />
+    <ClientRouter />
+    <!-- Non-blocking fonts so page renders instantly even under slow or restricted VPN routes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fontCssUrl} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontCssUrl} /></noscript>
+    <script is:inline>
+      (() => {
+        function applyTheme() {
+          const saved = localStorage.getItem('cosmosx-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        }
+        applyTheme();
+        if (!window.__cxThemeSwapBound) {
+          window.__cxThemeSwapBound = true;
+          document.addEventListener('astro:after-swap', applyTheme);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="cx-read-progress" class="read-progress" aria-hidden="true"></div>
+    <Header lang={lang} currentPath={currentPath} />
+    <main transition:name="page-main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <TooltipEngine lang={lang} />
+  </body>
+</html>

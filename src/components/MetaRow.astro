@@ -1,0 +1,57 @@
+---
+import type { Lang } from '../i18n/ui';
+import { annotateTerms } from '../utils/glossary';
+import { fixTypography } from '../utils/typography';
+
+export interface MetaLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface Props {
+  items: string[];
+  link?: MetaLink;
+  links?: MetaLink[];
+  lang: Lang;
+  annotate?: boolean;
+  class?: string;
+  style?: string;
+}
+
+const {
+  items,
+  link,
+  links = [],
+  lang,
+  annotate = false,
+  class: className = '',
+  style,
+} = Astro.props;
+
+const allLinks = link ? [...links, link] : links;
+---
+
+<div class={`meta-row ${className}`.trim()} style={style}>
+  <div class="meta-row-inner">
+    {items.map((raw) => (
+      annotate ? (
+        <span class="meta-item" set:html={annotateTerms(raw, lang)} />
+      ) : (
+        <span class="meta-item">{fixTypography(raw, lang)}</span>
+      )
+    ))}
+    {allLinks.map((lnk) => (
+      <span class="meta-item meta-item--link">
+        <a
+          class="meta-link"
+          href={lnk.href}
+          target={lnk.external ? '_blank' : undefined}
+          rel={lnk.external ? 'noopener noreferrer' : undefined}
+        >
+          {fixTypography(lnk.label, lang)}
+        </a>
+      </span>
+    ))}
+  </div>
+</div>

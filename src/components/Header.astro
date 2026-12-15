@@ -1,0 +1,101 @@
+---
+import type { Lang } from '../i18n/ui';
+import { ui, localizedPath, switchLangPath } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const t = ui[lang];
+const otherLang: Lang = lang === 'ru' ? 'en' : 'ru';
+const switchUrl = switchLangPath(currentPath, otherLang);
+
+const navItems = [
+  { href: localizedPath(lang, '/radar'), label: t.nav.radar, mobileLabel: t.nav.radarShort, icon: '✎' },
+  { href: localizedPath(lang, '/lab'), label: t.nav.lab, mobileLabel: t.nav.lab, icon: '◈' },
+  { href: localizedPath(lang, '/indexes'), label: t.nav.indexes, mobileLabel: t.nav.indexes, icon: '▤' },
+  { href: localizedPath(lang, '/about'), label: t.nav.about, mobileLabel: t.nav.about, icon: '◉' }
+];
+
+const homeHref = localizedPath(lang, '/');
+
+const isExactHome = () => {
+  const n = currentPath.replace(/\/+$/, '') || '/';
+  return n === (lang === 'en' ? '/en' : '/');
+};
+
+const isActive = (href: string) => {
+  const normCurrent = currentPath.replace(/\/+$/, '') || '/';
+  const normHref = href.replace(/\/+$/, '') || '/';
+  return normCurrent === normHref || normCurrent.startsWith(`${normHref}/`);
+};
+---
+
+<header class="site-header" transition:name="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href={homeHref}>
+      <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M25 11L32 4L60 32L32 60L4 32L11 25" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M22 20L29.2 32L22 44" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M42 20L34.8 32L42 44" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M27.8 20L32 26.4L36.2 20" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M27.8 44L32 37.6L36.2 44" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>CosmosX</span>
+    </a>
+
+    <div class="nav-right">
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          {navItems.map((item) => (
+            <li>
+              <a href={item.href} class={isActive(item.href) ? 'active' : ''}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="util-controls">
+        <a class="text-control" href={switchUrl} title={otherLang === 'en' ? 'English version' : 'Русская версия'}>
+          {otherLang.toUpperCase()}
+        </a>
+        <button class="text-control" id="theme-toggle" type="button" aria-label={t.common.themeToggle} title={t.common.themeToggle}>
+          ◐
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Dedicated Mobile Bottom Navigation Dock -->
+<nav class="mobile-dock no-print" aria-label="Mobile navigation" transition:name="mobile-dock">
+  <a href={homeHref} class={isExactHome() ? 'active' : ''}>
+    <span class="dock-icon" aria-hidden="true">⌂</span>
+    <span>{lang === 'ru' ? 'Главная' : 'Home'}</span>
+  </a>
+  {navItems.map((item) => (
+    <a href={item.href} class={isActive(item.href) ? 'active' : ''}>
+      <span class="dock-icon" aria-hidden="true">{item.icon}</span>
+      <span>{item.mobileLabel}</span>
+    </a>
+  ))}
+</nav>
+
+<script is:inline>
+  (() => {
+    if (window.__cxHeaderBound) return;
+    window.__cxHeaderBound = true;
+    document.addEventListener('click', (e) => {
+      const btn = e.target?.closest?.('#theme-toggle');
+      if (!btn) return;
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('cosmosx-theme', next);
+    });
+  })();
+</script>

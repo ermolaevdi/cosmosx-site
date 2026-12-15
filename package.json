@@ -1,0 +1,22 @@
+{
+  "name": "cosmosx-v2",
+  "type": "module",
+  "version": "2.0.0",
+  "description": "CosmosX — авторский инженерный журнал и радар по ИИ, робототехнике, ИИ-инструментам и бизнес-экономике ИИ Дмитрия Ермолаева",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "radar:collect": "python scripts/radar_collector.py"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

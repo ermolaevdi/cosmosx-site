@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Outer broken geometric diamond inspired by original CosmosX 2021-2024 emblem -->
+  <path
+    d="M25 11L32 4L60 32L32 60L4 32L11 25"
+    stroke="currentColor"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M28 14L32 10L54 32L32 54L10 32L14 28"
+    stroke="currentColor"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.55"
+  />
+  <!-- Central X / double-chevron core -->
+  <path
+    d="M22 20L29.2 32L22 44"
+    stroke="#0ea5e9"
+    stroke-width="3.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M42 20L34.8 32L42 44"
+    stroke="#0ea5e9"
+    stroke-width="3.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M27.8 20L32 26.4L36.2 20"
+    stroke="currentColor"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M27.8 44L32 37.6L36.2 44"
+    stroke="currentColor"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
