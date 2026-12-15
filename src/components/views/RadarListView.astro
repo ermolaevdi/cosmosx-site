@@ -1,0 +1,121 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Lang } from '../../i18n/ui';
+import { ui, localizedPath, formatMonthYear } from '../../i18n/ui';
+import { fixTypography } from '../../utils/typography';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const posts = (await getCollection('radar', ({ data }) => data.lang === lang))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const categories = ['all', 'robotics', 'cv-ml', 'ai-tools', 'ai-economics'] as const;
+
+const copy = lang === 'ru'
+  ? {
+      title: 'Заметки про роботов, ИИ и экономику',
+      lead: 'Короткие разборы из практики: робототехника, компьютерное зрение, рабочие ИИ-инструменты и экономика ИИ – только то, что я сам пробовал, считал или проверял на железе.',
+      empty: 'В этой теме пока нет заметок.'
+    }
+  : {
+      title: 'Notes on robotics, AI & economics',
+      lead: 'Short practical write-ups on robotics, computer vision, AI tools, and AI economics – only what I built, measured, or tested on real hardware.',
+      empty: 'No notes in this topic yet.'
+    };
+---
+
+<BaseLayout title={copy.title} description={copy.lead} lang={lang} wideHeader={false}>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>{fixTypography(copy.title, lang)}</h1>
+      <p class="page-lead">{fixTypography(copy.lead, lang)}</p>
+    </div>
+  </section>
+
+  <section style="padding-bottom: 2rem;">
+    <div class="wrap">
+      <div class="tab-bar tab-bar--scroll-mobile" role="group" aria-label="Filter journal entries by topic">
+        {categories.map((cat) => (
+          <button
+            type="button"
+            class={`tab-btn ${cat === 'all' ? 'active' : ''}`}
+            aria-pressed={cat === 'all' ? 'true' : 'false'}
+            data-filter-cat={cat}
+          >
+            {t.categories[cat]}
+          </button>
+        ))}
+      </div>
+
+      <ul class="post-list" id="notes-list">
+        {posts.map((post) => (
+          <li class="note-entry" data-category={post.data.category}>
+            <a class="post-row" href={localizedPath(lang, `/radar/${post.data.slugKey}`)}>
+              <div>
+                <div class="post-row-title">{fixTypography(post.data.title, lang)}</div>
+                <div class="secondary" style="font-size: 0.88rem; margin-top: 0.25rem; line-height: 1.5;">
+                  {fixTypography(post.data.summary, lang)}
+                </div>
+              </div>
+              <span class="post-row-meta">
+                <span class="post-row-topic">{t.categories[post.data.category]}</span>
+                <span>{formatMonthYear(post.data.date, lang)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <p id="notes-empty" class="muted" style="display: none; margin-top: 1.2rem;">{copy.empty}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    function initNotesFilter() {
+      const btns = document.querySelectorAll('[data-filter-cat]');
+      const items = document.querySelectorAll('.note-entry');
+      const empty = document.getElementById('notes-empty');
+      if (!btns.length) return;
+
+      btns.forEach((btn) => {
+        if (btn.dataset.boundCat) return;
+        btn.dataset.boundCat = '1';
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-filter-cat') || 'all';
+          if (btn.classList.contains('active')) return;
+          btns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          const list = document.getElementById('notes-list');
+          let visible = 0;
+          items.forEach((el) => {
+            const match = cat === 'all' || el.getAttribute('data-category') === cat;
+            el.style.display = match ? '' : 'none';
+            if (match) visible++;
+          });
+          if (list) {
+            list.classList.remove('cx-panel-enter');
+            void list.offsetWidth;
+            list.classList.add('cx-panel-enter');
+          }
+          if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+        });
+      });
+    }
+    initNotesFilter();
+    if (!window.__cxNotesFilterBound) {
+      window.__cxNotesFilterBound = true;
+      document.addEventListener('astro:page-load', initNotesFilter);
+    }
+  })();
+</script>

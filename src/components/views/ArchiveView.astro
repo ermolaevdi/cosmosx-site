@@ -1,0 +1,653 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MetaRow from '../MetaRow.astro';
+import type { Lang } from '../../i18n/ui';
+import { annotateTerms, annotateHtml } from '../../utils/glossary';
+import { fixTypography } from '../../utils/typography';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const pythonGames = [
+  {
+    img: '/images/archive/game_nonogram.png',
+    title: lang === 'ru' ? 'Японский кроссворд (Нонограмма)' : 'Japanese Crossword (Nonogram)',
+    desc: lang === 'ru'
+      ? 'Головоломка, в которой вместо слов закодировано изображение: числа слева и сверху задают длины слитных групп закрашенных клеток, разделённых минимум одной пустой.'
+      : 'Logic puzzle where numbers along rows and columns encode runs of filled cells to reveal a hidden pixel image.'
+  },
+  {
+    img: '/images/archive/game_fifteen.png',
+    title: lang === 'ru' ? 'Пятнашки (Fifteen Game, PyQt)' : 'Fifteen Puzzle (PyQt)',
+    desc: lang === 'ru'
+      ? 'Классическая головоломка с полем 4×4: существует 10 461 394 944 000 (более 10 триллионов) разрешимых начальных комбинаций. Одна из первых моих программ с графическим интерфейсом на PyQt.'
+      : 'Classic 4×4 sliding puzzle with 10,461,394,944,000 solvable starting configurations – one of my first desktop GUI builds in PyQt.'
+  },
+  {
+    img: '/images/archive/game_sokoban.png',
+    title: lang === 'ru' ? 'Сокобан (Кладовщик)' : 'Sokoban',
+    desc: lang === 'ru'
+      ? 'Игра 1981 года Хироюки Имабаяси, известная в информатике как задача повышенной вычислительной сложности (PSPACE-полная): загнанный в угол ящик уже не сдвинуть, а поиск кратчайшего пути требует огромного дерева решений.'
+      : 'Hiroyuki Imabayashi’s 1981 puzzle, famous in computer science as a PSPACE-complete problem where deadlocks make optimal pathfinding computationally hard.'
+  },
+  {
+    img: '/images/archive/game_space_invaders.png',
+    title: lang === 'ru' ? 'Space Invaders (Pygame)' : 'Space Invaders (Pygame)',
+    desc: lang === 'ru'
+      ? 'Аркадный шутер по мотивам классики Томохиро Нисикадо 1978 года: игровой цикл, коллизии снарядов, ускорение волн инопланетян и смена уровней на Pygame.'
+      : 'Arcade shooter inspired by Tomohiro Nishikado’s 1978 classic: game loop, projectile collisions, wave acceleration, and level progression in Pygame.'
+  },
+  {
+    img: '/images/archive/game_hippodrome.png',
+    title: lang === 'ru' ? 'Ипподром' : 'Hippodrome',
+    desc: lang === 'ru'
+      ? 'Мини-симулятор забегов с виртуальным банком, коэффициентами и случайной динамикой скорости участников.'
+      : 'Mini racing simulator with virtual stakes, odds calculation, and randomized race dynamics.'
+  },
+  {
+    img: '/images/archive/game_casino.png',
+    title: lang === 'ru' ? 'Казино 678' : 'Casino 678',
+    desc: lang === 'ru'
+      ? 'Учебный проект на Python с проверкой вероятностей, таблицей выплат и состоянием баланса между раундами.'
+      : 'Python desktop build exploring probabilities, payout tables, and state persistence across rounds.'
+  }
+];
+
+const robonyashaStages = lang === 'ru'
+  ? ['Прожектор', 'Сигнальная колонна', 'Сенсорный выключатель', 'Миксер', 'Одометр', 'Спидометр', 'Марсоход', 'Чистюля', 'Следопыт', 'Нехочуха', 'Прилипала', 'Робо-сумо']
+  : ['Spotlight', 'Signal column', 'Touch switch', 'Mixer', 'Odometer', 'Speedometer', 'Mars rover', 'Sweeper', 'Line tracker', 'Obstacle dodger', 'Follower', 'Robo-sumo'];
+---
+
+<BaseLayout
+  title={lang === 'ru' ? 'Архив CosmosX (2021–2024)' : 'CosmosX Archive (2021–2024)'}
+  description={lang === 'ru'
+    ? 'Ранние инженерные проекты CosmosX: спутниковая навигация GNSS, робот Robo Pi и сервер на Raspberry Pi, роботы на Arduino/ESP32/Iskra JS, 6 игр на Python и браузерные игры на JS.'
+    : 'Early CosmosX hardware and software builds: U-blox GNSS tracker, Raspberry Pi 4 Robo Pi robot & Linux server, Arduino/ESP32/Iskra JS robots, 6 Python games, and playable browser JS games.'}
+  lang={lang}
+  wideHeader={false}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <MetaRow
+        items={['cosmosx.ru', '2021–2024']}
+        lang={lang}
+        class="mono muted"
+        style="margin: 0 0 0.45rem; font-size: 0.78rem;"
+      />
+      <h1>{fixTypography(lang === 'ru' ? 'Архив 2021–2024: ранние устройства и увлечения' : 'Archive 2021–2024: early builds & hobbies', lang)}</h1>
+      <p class="page-lead" set:html={annotateTerms(
+        lang === 'ru'
+          ? 'Первая версия CosmosX появилась в 2021 году в Краснодаре. До гуманоидных роботов и нейросетей на PyTorch я четыре года собирал платы, разбирал протоколы спутниковой навигации, поднимал сервер на Raspberry Pi и писал настольные игры на Python и JavaScript. Здесь сохранены все ключевые материалы и фото тех лет.'
+          : 'The first CosmosX launched in 2021 in Krasnodar. Before humanoid robots and PyTorch pipelines, I spent four years wiring microcontrollers, parsing satellite navigation protocols, running a Raspberry Pi server, and building Python/JS games. All the key notes and photos from those years live here.',
+        lang
+      )} />
+      <div class="tip-legend">
+        {fixTypography(
+          lang === 'ru'
+            ? 'Наведите на любой подчёркнутый пунктиром термин (или нажмите на телефоне), чтобы увидеть объяснение простыми словами. На любое фото можно нажать для увеличения.'
+            : 'Hover or tap any dotted term for a plain-English explanation. Click any photo to inspect full size.',
+          lang
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. GNSS & GPS Tracker -->
+  <section class="block">
+    <div class="wrap">
+      <h2 class="block-title" style="margin-bottom: 0.75rem;">
+        {lang === 'ru' ? '1. Спутниковая навигация GNSS и самодельный GPS-трекер' : '1. GNSS satellite navigation & custom GPS tracker'}
+      </h2>
+
+      {lang === 'ru' ? (
+        <div class="prose" style="font-size: 0.96rem;">
+          <p set:html={annotateHtml(
+            'Модуль GNSS (у меня стоял приёмник <strong>U-blox NEO-M8N</strong>) принимает сигналы сразу от нескольких орбитальных группировок – GPS, ГЛОНАСС и Galileo – на дециметровых волнах. В каждом сигнале спутник передаёт свои координаты и метку точного времени. Приёмник измеряет задержку прохождения радиосигнала, вычисляет расстояние до каждого спутника и по минимуму четырём видимым спутникам в открытом небе сводит точные координаты, скорость, высоту над уровнем моря и локальное время.',
+            'ru'
+          )} />
+          <p set:html={annotateHtml(
+            'С управляющей платой <strong>Arduino UNO</strong> приёмник общается по интерфейсу UART – либо текстовыми строками стандарта NMEA 0183, либо компактным бинарным протоколом UBX. Через утилиту <strong>U-blox U-Center</strong> я настраивал прошивку и частоту обновления модуля, а на самой Arduino реализовал <strong>GPS-трекер, спидометр и одометр</strong> (5 итераций прошивки <code>gps-tracker.ino</code>).',
+            'ru'
+          )} />
+          <p set:html={annotateHtml(
+            'Трекер включался и выключался светодиодной кнопкой, каждые 5 секунд писал координаты и скорость на карту <code>microSD</code> в таблицу CSV – её можно было сразу импортировать в <strong>Google My Maps</strong> и увидеть свой маршрут на карте.',
+            'ru'
+          )} />
+        </div>
+      ) : (
+        <div class="prose" style="font-size: 0.96rem;">
+          <p set:html={annotateHtml(
+            'A GNSS receiver (I used <strong>U-blox NEO-M8N</strong>) listens to GPS, GLONASS, and Galileo satellites broadcasting their orbital position and atomic timestamps on decimeter radio waves. Measuring signal time-of-flight from at least four satellites in clear sky yields latitude, longitude, speed, altitude, and exact local time.',
+            'en'
+          )} />
+          <p set:html={annotateHtml(
+            'The receiver talks to an <strong>Arduino UNO</strong> over UART using either human-readable NMEA 0183 sentences or U-blox’s compact binary UBX protocol. I configured module firmware in <strong>U-blox U-Center</strong> and built a standalone <strong>GPS tracker, speedometer, and odometer</strong> across 5 firmware revisions.',
+            'en'
+          )} />
+          <p set:html={annotateHtml(
+            'An illuminated push-button toggled track logging: every 5 seconds the device wrote coordinates and speed onto a <code>microSD</code> card in a CSV format ready to import straight into <strong>Google My Maps</strong>.',
+            'en'
+          )} />
+        </div>
+      )}
+
+      <div class="photo-pair">
+        <figure>
+          <img src="/images/archive/gnss_1.jpg" alt={lang === 'ru' ? 'Тест GPS-трекера на открытом небе' : 'Outdoor GNSS tracker satellite lock test'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Тест холодного старта и приёма спутников на балконе' : 'Outdoor cold-start satellite lock test', lang)} />
+        </figure>
+        <figure>
+          <img src="/images/archive/gnss_2.jpg" alt={lang === 'ru' ? 'Корпус и электроника GPS-трекера' : 'Assembled GPS tracker enclosure and electronics'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Собранный трекер с модулем GNSS, кнопкой и microSD' : 'Assembled tracker with GNSS receiver, button, and microSD', lang)} />
+        </figure>
+        <figure>
+          <img src="/images/archive/gnss_3.jpg" alt={lang === 'ru' ? 'Плата и подключение GNSS' : 'GNSS receiver board and wiring setup'} loading="lazy" />
+          <figcaption>{lang === 'ru' ? 'Отладка подключения модулей и питания' : 'Hardware wiring and power debugging'}</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/archive/gnss_4.jpg" alt={lang === 'ru' ? 'Сборка GPS-трекера с датчиками' : 'Working GPS tracker and odometer hardware prototype'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Рабочий прототип GPS-трекера и одометра' : 'Working prototype of the GPS tracker & odometer', lang)} />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Raspberry Pi 4 -> 5 -->
+  <section class="block">
+    <div class="wrap">
+      <h2 class="block-title" style="margin-bottom: 0.75rem;">
+        {fixTypography(lang === 'ru' ? '2. Raspberry Pi 4 → 5: робот Robo Pi, Linux-сервер и OpenCV' : '2. Raspberry Pi 4 → 5: Robo Pi robot, Linux server & OpenCV', lang)}
+      </h2>
+
+      <div class="photo-split">
+        {lang === 'ru' ? (
+          <div class="prose" style="font-size: 0.96rem;">
+            <p set:html={annotateHtml(
+              'Знакомство с Linux и одноплатными компьютерами началось с <strong>Raspberry Pi 4</strong> (4-ядерный 64-битный процессор Cortex-A72 1,5 ГГц, GPU VideoCore VI, 4 порта USB, гигабитный Ethernet, Wi-Fi/Bluetooth и 40 контактов GPIO).',
+              'ru'
+            )} />
+            <p set:html={annotateHtml(
+              'Главной сборкой на этой плате стал 4-колёсный робот <strong>Robo Pi</strong> (на базе платформы Keyestudio): поверх Raspberry Pi 4 стоит плата расширения <strong>Motor Drive Shield</strong> для 4 моторов и сервоприводов, спереди – ультразвуковой дальномер <strong>HC-SR04</strong>, сверху на поворотном подвесе – 5-мегапиксельная камера, на борту – OLED-дисплей 0,96″ и питание от двух аккумуляторов 18650.',
+              'ru'
+            )} />
+            <p set:html={annotateHtml(
+              'На Python я настраивал и базовые режимы движения (линия, следование, объезд препятствий, управление и передача видео по Wi-Fi), и первые скрипты компьютерного зрения на <strong>OpenCV</strong> и <strong>TensorFlow</strong>: фильтрацию в HSV, трекинг по цвету с ПИД-регулятором, чтение QR-кодов, детекцию лиц и распознавание объектов нейросетью <code>SSDLite MobileNet v2</code> – именно с этого робота вырос интерес к зрению на роботах.',
+              'ru'
+            )} />
+          </div>
+        ) : (
+          <div class="prose" style="font-size: 0.96rem;">
+            <p set:html={annotateHtml(
+              'My Linux and single-board computing work began on a <strong>Raspberry Pi 4</strong> (quad-core 64-bit Cortex-A72 at 1.5 GHz, VideoCore VI GPU, gigabit Ethernet, Wi-Fi/Bluetooth, and 40 GPIO pins).',
+              'en'
+            )} />
+            <p set:html={annotateHtml(
+              'The centerpiece build on this board was a 4WD mobile robot (<strong>Robo Pi</strong> on a Keyestudio chassis): a <strong>Motor Drive Shield</strong> stacked onto the Raspberry Pi 4 drives four motors and servos, paired with a front <strong>HC-SR04</strong> ultrasonic rangefinder, a 5 MP camera on a pan-tilt mount, a 0.96″ OLED display, and dual 18650 batteries.',
+              'en'
+            )} />
+            <p set:html={annotateHtml(
+              'In Python I worked through both classic mobile robotics (line tracking, ultrasonic following and obstacle avoidance, Wi-Fi control and live video streaming) and my first computer vision pipelines in <strong>OpenCV</strong> and <strong>TensorFlow</strong>: HSV color tracking with a PID controller, QR code decoding, face detection, and <code>SSDLite MobileNet v2</code> object detection – the direct stepping stone into robot vision.',
+              'en'
+            )} />
+          </div>
+        )}
+
+        <figure>
+          <img
+            src="/images/archive/raspberry_pi_robot.jpg"
+            alt={lang === 'ru'
+              ? '4-колёсный робот Robo Pi на базе Raspberry Pi 4 с камерой и ультразвуковым дальномером'
+              : '4WD Robo Pi robot built on Raspberry Pi 4 with pan-tilt camera and ultrasonic rangefinder'}
+            loading="lazy"
+          />
+          <figcaption set:html={annotateTerms(
+            lang === 'ru'
+              ? 'Робот Robo Pi на Raspberry Pi 4: 5-мегапиксельная камера на поворотном подвесе, дальномер HC-SR04, Motor Drive Shield и OLED-дисплей'
+              : 'Robo Pi on Raspberry Pi 4: pan-tilt 5 MP camera, HC-SR04 ultrasonic sensor, Motor Drive Shield, and OLED display',
+            lang
+          )} />
+        </figure>
+      </div>
+
+      {lang === 'ru' ? (
+        <div class="prose" style="font-size: 0.96rem; margin-top: 1rem;">
+          <p set:html={annotateHtml(
+            'Позже перенёс серверные эксперименты на <strong>Raspberry Pi 5</strong>: поднял там локальный веб-сервер на Python и Linux для домашних систем <strong>«Умный дом»</strong> и <strong>«Автополив»</strong> (калибровка датчиков влажности, таймеры, автопополнение).',
+            'ru'
+          )} />
+        </div>
+      ) : (
+        <div class="prose" style="font-size: 0.96rem; margin-top: 1rem;">
+          <p set:html={annotateHtml(
+            'I later moved my home-server experiments to <strong>Raspberry Pi 5</strong>, running a local Linux/Python web server for <strong>Smart Home</strong> and <strong>Automated Irrigation</strong> (moisture sensor calibration, timers, and auto-refill).',
+            'en'
+          )} />
+        </div>
+      )}
+
+      <div class="photo-trio">
+        <figure>
+          <img src="/images/archive/raspberry_pi_1.jpg" alt={lang === 'ru' ? 'Raspberry Pi с платой GPIO Cloud' : 'Raspberry Pi with GPIO Cloud expansion board'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Raspberry Pi и расширение GPIO Cloud' : 'Raspberry Pi with GPIO Cloud hat', lang)} />
+        </figure>
+        <figure>
+          <img src="/images/archive/raspberry_pi_2.jpg" alt={lang === 'ru' ? 'Подключение периферии к Raspberry Pi' : 'Raspberry Pi peripheral wiring and Linux setup'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Настройка периферии и Linux-окружения' : 'Peripheral wiring & Linux setup', lang)} />
+        </figure>
+        <figure>
+          <img src="/images/archive/raspberry_pi_3.jpg" alt={lang === 'ru' ? 'Эксперименты с GPIO на Raspberry Pi' : 'Sensor experiments using Raspberry Pi 40-pin GPIO'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Работа с датчиками через 40-пиновый GPIO' : 'Sensor experiments via 40-pin GPIO', lang)} />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Autonomous Robots & Smart Home -->
+  <section class="block">
+    <div class="wrap">
+      <h2 class="block-title" style="margin-bottom: 0.75rem;">
+        {lang === 'ru' ? '3. Автономные роботы и «Умный дом» (Arduino UNO, ESP32, Iskra JS)' : '3. Mobile robots & Smart Home (Arduino UNO, ESP32, Iskra JS)'}
+      </h2>
+
+      {lang === 'ru' ? (
+        <div class="prose" style="font-size: 0.96rem;">
+          <p set:html={annotateHtml(
+            'С 2020 года я самостоятельно собрал и запрограммировал линейку мобильных роботов на <strong>Arduino UNO</strong> (C++, Sensor Shield v5.0) и <strong>ESP32</strong> (Wi-Fi/Bluetooth): балансирующего робота, робота телеприсутствия, робота для движения по линии, кегельринга, обхода препятствий, прохождения лабиринта и удержания курса по электронному компасу и IMU – суммарно более 40 скетчей на C++.',
+            'ru'
+          )} />
+          <p set:html={annotateHtml(
+            `Основную часть алгоритмов управления я портировал в 25 модулей на JavaScript для платы <strong>Iskra JS</strong> + Troyka Shield (робот <strong>«Робоняша»</strong> – 12 этапов сборки: ${robonyashaStages.join(', ')}), реализовал 18 модулей автополива с гистерезисом и RTC-таймерами и собрал настольного умного котика <strong>«Nyan!»</strong> на C++ – программируемый помощник для рабочего стола и уведомлений.`,
+            'ru'
+          )} />
+          <p>
+            <a href="https://github.com/ermolaevdi/autonomous-robots-embedded-gnss" target="_blank" rel="noopener noreferrer">{fixTypography('Исходный код прошивок, роботов и GNSS-трекера на GitHub ↗', 'ru')}</a>
+          </p>
+        </div>
+      ) : (
+        <div class="prose" style="font-size: 0.96rem;">
+          <p set:html={annotateHtml(
+            'Starting in 2020 I independently built and programmed a series of mobile robots on <strong>Arduino UNO</strong> (C++, Sensor Shield v5.0) and <strong>ESP32</strong> (Wi-Fi/Bluetooth): a self-balancing robot, telepresence bot, line-follower, kegelring, obstacle avoider, maze solver, and compass + IMU heading-hold platform – over 40 C++ sketches in total.',
+            'en'
+          )} />
+          <p set:html={annotateHtml(
+            `I ported the core control loops into 25 JavaScript modules on <strong>Iskra JS</strong> + Troyka Shield (the <strong>Robonyasha</strong> mobile robot across 12 stages: ${robonyashaStages.join(', ')}), wrote 18 hysteresis/RTC automated-irrigation scripts, and built the programmable C++ desk gadget <strong>Nyan!</strong> for timers and desktop notifications.`,
+            'en'
+          )} />
+          <p>
+            <a href="https://github.com/ermolaevdi/autonomous-robots-embedded-gnss" target="_blank" rel="noopener noreferrer">{fixTypography('Robot firmware, Iskra JS modules & GNSS code on GitHub ↗', 'en')}</a>
+          </p>
+        </div>
+      )}
+
+      <div class="photo-pair">
+        <figure>
+          <img src="/images/archive/collage.jpg" alt={lang === 'ru' ? 'Коллаж проектов CosmosX 2021–2024' : 'Collage of 2021–2024 CosmosX hardware builds'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Робоняша (Iskra JS), котик Nyan! (C++), Raspberry Pi и GPS-трекер' : 'Robonyasha (Iskra JS), Nyan! (C++), Raspberry Pi & GPS tracker', lang)} />
+        </figure>
+        <figure>
+          <img src="/images/archive/smart_house_1.jpg" alt={lang === 'ru' ? 'Сборка робота Робоняша' : 'Robonyasha mobile robot build with ultrasonic sensor'} loading="lazy" />
+          <figcaption set:html={annotateTerms(lang === 'ru' ? 'Робот Робоняша с ультразвуковым дальномером и модулями' : 'Robonyasha with ultrasonic sensor and modular shield', lang)} />
+        </figure>
+        <figure>
+          <img src="/images/archive/smart_house_2.jpg" alt={lang === 'ru' ? 'Модули Умного дома' : 'Smart Home electronic modules on test bench'} loading="lazy" />
+          <figcaption>{lang === 'ru' ? 'Тестирование электронных модулей умного дома' : 'Testing Smart Home electronic modules'}</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/archive/smart_house_3.jpg" alt={lang === 'ru' ? 'Умный котик Nyan! на C++' : 'Programmable desktop Nyan! gadget built in C++'} loading="lazy" />
+          <figcaption>{lang === 'ru' ? 'Настольный котик Nyan! на C++' : 'Programmable desktop Nyan! gadget in C++'}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Python Games Archive -->
+  <section class="block">
+    <div class="wrap">
+      <h2 class="block-title" style="margin-bottom: 0.55rem;">
+        {lang === 'ru' ? '4. Настольные игры на Python (PyQt и Pygame)' : '4. Desktop games in Python (PyQt & Pygame)'}
+      </h2>
+      <p class="secondary" style="margin: 0 0 0.65rem; font-size: 0.95rem;" set:html={annotateTerms(
+        lang === 'ru'
+          ? 'В первой версии сайта было 6 настольных игр на Python – на них я отрабатывал ООП, модульную архитектуру (23 модуля в движке нонограмм), событийные циклы PyQt5/Pygame и алгоритмику, а затем перенёс этот инженерный Python в пайплайны PyTorch и сбор данных.'
+          : 'The 2024 site featured 6 desktop Python games where I practiced OOP, modular architecture (23 modules in the Nonograms engine), PyQt5/Pygame event loops, and algorithms – later transferring that production Python style into PyTorch and data pipelines.',
+        lang
+      )} />
+      <div class="inline-links" style="font-size: 0.9rem;">
+        <a href="https://github.com/ermolaevdi/yandex-lyceum-python-projects" target="_blank" rel="noopener noreferrer">
+          {fixTypography(lang === 'ru' ? 'Репозиторий Python-проектов на GitHub ↗' : 'Python projects repository on GitHub ↗', lang)}
+        </a>
+        <a href="https://github.com/ermolaevdi/it-cube-cpp-qt5-projects" target="_blank" rel="noopener noreferrer">
+          {fixTypography(lang === 'ru' ? 'C++ и Qt 5 (Arkanoid и 25+ программ) ↗' : 'C++ & Qt 5 (Arkanoid & 25+ apps) ↗', lang)}
+        </a>
+      </div>
+
+      <div class="game-grid">
+        {pythonGames.map((g) => (
+          <article class="game-item">
+            <img src={g.img} alt={g.title} loading="lazy" />
+            <h3 set:html={annotateTerms(g.title, lang)} />
+            <p set:html={annotateTerms(g.desc, lang)} />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Playable JavaScript Games from 2024 -->
+  <section class="block">
+    <div class="wrap">
+      <h2 class="block-title" style="margin-bottom: 0.55rem;">
+        {lang === 'ru' ? '5. Браузерные игры на JavaScript: «Змейка» и «Поиск\u00A0сокровищ»' : '5. Playable 2024 JavaScript games: Snake & Treasure\u00A0Hunt'}
+      </h2>
+      <p class="secondary" style="margin: 0 0 1.4rem; font-size: 0.95rem;">
+        {fixTypography(
+          lang === 'ru'
+            ? 'Обе браузерные игры на JavaScript из 2024 года перенесены прямо сюда без внешних библиотек – можно сыграть сразу на странице, с клавиатуры или с телефона.'
+            : 'Both 2024 JavaScript games are embedded right here with zero external dependencies – playable on both desktop and mobile.',
+          lang
+        )}
+      </p>
+
+      <!-- Game A: Snake -->
+      <div style="margin-bottom: 2.2rem;">
+        <h3 style="margin: 0 0 0.75rem; font-size: 1rem;" set:html={annotateTerms(lang === 'ru' ? 'Змейка (Canvas)' : 'Snake (Canvas)', lang)} />
+        <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
+          <canvas
+            id="snake-canvas"
+            class="game-canvas"
+            width="306"
+            height="306"
+            style="background: #181715;"
+          ></canvas>
+
+          <div>
+            <div class="mono" style="font-size: 0.96rem; margin-bottom: 0.75rem;">
+              {lang === 'ru' ? 'Счёт' : 'Score'}: <strong id="snake-score">0</strong>
+            </div>
+            <button type="button" class="btn-minimal" id="snake-start">
+              {lang === 'ru' ? 'Начать / Заново' : 'Start / Restart'}
+            </button>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 40px); gap: 0.35rem; margin-top: 1rem;">
+              <span></span>
+              <button type="button" class="btn-minimal" style="padding: 0.3rem;" data-dir="up" aria-label="Up">↑</button>
+              <span></span>
+              <button type="button" class="btn-minimal" style="padding: 0.3rem;" data-dir="left" aria-label="Left">←</button>
+              <button type="button" class="btn-minimal" style="padding: 0.3rem;" data-dir="down" aria-label="Down">↓</button>
+              <button type="button" class="btn-minimal" style="padding: 0.3rem;" data-dir="right" aria-label="Right">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game B: Treasure Hunt -->
+      <div style="padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <h3 style="margin: 0 0 0.45rem; font-size: 1rem;">
+          {lang === 'ru' ? 'Поиск сокровищ («Холодно – горячо»)' : 'Treasure Hunt (Hot / Cold)'}
+        </h3>
+        <p class="secondary" style="margin: 0 0 0.9rem; font-size: 0.9rem;" set:html={annotateTerms(
+          lang === 'ru'
+            ? 'Кликайте по карте координат, чтобы найти спрятанный клад за 20 попыток по евклидову расстоянию до цели.'
+            : 'Click or tap anywhere on the coordinate grid to locate the hidden treasure within 20 tries using Euclidean distance hints.',
+          lang
+        )} />
+
+        <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start;">
+          <canvas
+            id="treasure-canvas"
+            class="game-canvas"
+            width="306"
+            height="306"
+            style="background: var(--bg-subtle); cursor: crosshair;"
+          ></canvas>
+
+          <div style="max-width: 280px;">
+            <p id="treasure-hint" class="mono" style="margin: 0 0 0.55rem; font-size: 0.92rem; color: var(--accent);">
+              {lang === 'ru' ? 'Нажмите на карту, чтобы начать' : 'Click the map to start'}
+            </p>
+            <p id="treasure-tries" class="mono muted" style="margin: 0 0 0.9rem; font-size: 0.84rem;">
+              {lang === 'ru' ? 'Осталось попыток: 20' : 'Tries left: 20'}
+            </p>
+            <button type="button" class="btn-minimal" id="treasure-reset">
+              {lang === 'ru' ? 'Перепрятать клад' : 'New treasure'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Brand story -->
+  <section class="block">
+    <div class="wrap">
+      <h2 class="block-title" style="margin-bottom: 0.65rem;">
+        {lang === 'ru' ? '6. История знака CosmosX' : '6. The CosmosX emblem'}
+      </h2>
+      <p class="secondary" style="margin: 0 0 0.65rem; font-size: 0.95rem;" set:html={annotateTerms(
+        lang === 'ru'
+          ? 'Геометрический ромб с буквой X я нарисовал в 2021 году для первого сайта. Знак даже перекочевал на настоящую керамическую тарелку ручной росписи :), а при переезде на Astro в 2026 году был перерисован в строгий векторный SVG.'
+          : 'I drew the broken geometric diamond + X mark in 2021 for the first site. It even made it onto a hand-painted ceramic plate :) before being redrawn as a crisp vector SVG for the 2026 rebuild.',
+        lang
+      )} />
+      <div class="inline-links" style="font-size: 0.9rem;">
+        <a href="https://github.com/ermolaevdi/cosmosx-site" target="_blank" rel="noopener noreferrer">
+          {fixTypography(lang === 'ru' ? 'Исходный код CosmosX на GitHub ↗' : 'CosmosX source code on GitHub ↗', lang)}
+        </a>
+      </div>
+      <div class="photo-single">
+        <figure>
+          <img src="/images/archive/souvenir_plate.jpg" alt={lang === 'ru' ? 'Керамическая тарелка с логотипом CosmosX' : 'Hand-painted ceramic plate with the CosmosX emblem'} loading="lazy" />
+          <figcaption>{lang === 'ru' ? 'Сувенирная тарелка со знаком CosmosX' : 'Hand-painted ceramic plate with the CosmosX mark'}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ isRu: lang === 'ru' }}>
+  (() => {
+    function initArchiveGames() {
+      const canvas = document.getElementById('snake-canvas');
+      const scoreEl = document.getElementById('snake-score');
+      const startBtn = document.getElementById('snake-start');
+      if (canvas && !canvas.dataset.boundSnake) {
+        canvas.dataset.boundSnake = '1';
+        const ctx = canvas.getContext('2d');
+        const size = 18;
+        const cells = canvas.width / size;
+        let snake = [];
+        let dir = 'right';
+        let nextDir = 'right';
+        let apple = { x: 10, y: 10 };
+        let score = 0;
+        let timer = null;
+
+        function placeApple() {
+          apple = { x: Math.floor(Math.random() * cells), y: Math.floor(Math.random() * cells) };
+        }
+
+        function draw() {
+          ctx.fillStyle = '#181715';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          snake.forEach((seg, i) => {
+            ctx.fillStyle = i === 0 ? '#ebe8df' : '#858076';
+            ctx.fillRect(seg.x * size + 1, seg.y * size + 1, size - 2, size - 2);
+          });
+          ctx.fillStyle = '#7ab8e0';
+          ctx.beginPath();
+          ctx.arc(apple.x * size + size / 2, apple.y * size + size / 2, size / 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function step() {
+          dir = nextDir;
+          const head = { ...snake[0] };
+          if (dir === 'right') head.x++;
+          if (dir === 'left') head.x--;
+          if (dir === 'up') head.y--;
+          if (dir === 'down') head.y++;
+
+          if (head.x < 0 || head.y < 0 || head.x >= cells || head.y >= cells || snake.some((s) => s.x === head.x && s.y === head.y)) {
+            clearInterval(timer);
+            timer = null;
+            return;
+          }
+          snake.unshift(head);
+          if (head.x === apple.x && head.y === apple.y) {
+            score++;
+            if (scoreEl) scoreEl.textContent = String(score);
+            placeApple();
+          } else {
+            snake.pop();
+          }
+          draw();
+        }
+
+        function start() {
+          clearInterval(timer);
+          snake = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }];
+          dir = 'right';
+          nextDir = 'right';
+          score = 0;
+          if (scoreEl) scoreEl.textContent = '0';
+          placeApple();
+          draw();
+          timer = setInterval(step, 115);
+          window.__cxSnakeTimer = timer;
+        }
+
+        function setDirection(d) {
+          const opp = { up: 'down', down: 'up', left: 'right', right: 'left' };
+          if (opp[d] !== dir) nextDir = d;
+        }
+
+        const onKey = (e) => {
+          const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+          if (map[e.key] && timer) {
+            e.preventDefault();
+            setDirection(map[e.key]);
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        document.addEventListener('astro:before-swap', () => {
+          clearInterval(timer);
+          window.removeEventListener('keydown', onKey);
+        }, { once: true });
+
+        document.querySelectorAll('[data-dir]').forEach((b) => {
+          b.addEventListener('click', () => setDirection(b.getAttribute('data-dir')));
+        });
+        startBtn?.addEventListener('click', start);
+        snake = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }];
+        draw();
+      }
+
+      const tc = document.getElementById('treasure-canvas');
+      const thint = document.getElementById('treasure-hint');
+      const ttries = document.getElementById('treasure-tries');
+      const treset = document.getElementById('treasure-reset');
+      if (tc && !tc.dataset.boundTreasure) {
+        tc.dataset.boundTreasure = '1';
+        const tctx = tc.getContext('2d');
+        let target = { x: 150, y: 150 };
+        let triesLeft = 20;
+        let over = false;
+        let marks = [];
+
+        function drawMap() {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          tctx.fillStyle = isDark ? '#1a1916' : '#f2efe7';
+          tctx.fillRect(0, 0, tc.width, tc.height);
+          tctx.strokeStyle = isDark ? '#2e2c27' : '#d7d1c3';
+          tctx.lineWidth = 1;
+          for (let i = 34; i < tc.width; i += 34) {
+            tctx.beginPath(); tctx.moveTo(i, 0); tctx.lineTo(i, tc.height); tctx.stroke();
+            tctx.beginPath(); tctx.moveTo(0, i); tctx.lineTo(tc.width, i); tctx.stroke();
+          }
+          marks.forEach((m) => {
+            tctx.fillStyle = m.color;
+            tctx.beginPath();
+            tctx.arc(m.x, m.y, 4.5, 0, Math.PI * 2);
+            tctx.fill();
+          });
+          if (over) {
+            tctx.strokeStyle = isDark ? '#7ab8e0' : '#185882';
+            tctx.lineWidth = 2.5;
+            tctx.beginPath();
+            tctx.moveTo(target.x - 7, target.y - 7); tctx.lineTo(target.x + 7, target.y + 7);
+            tctx.moveTo(target.x + 7, target.y - 7); tctx.lineTo(target.x - 7, target.y + 7);
+            tctx.stroke();
+          }
+        }
+        const themeObs = new MutationObserver(() => drawMap());
+        themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        document.addEventListener('astro:before-swap', () => themeObs.disconnect(), { once: true });
+
+        function resetTreasure() {
+          target = {
+            x: 24 + Math.floor(Math.random() * (tc.width - 48)),
+            y: 24 + Math.floor(Math.random() * (tc.height - 48))
+          };
+          triesLeft = 20;
+          over = false;
+          marks = [];
+          if (thint) thint.textContent = isRu ? 'Нажмите на карту, чтобы начать' : 'Click the map to start';
+          if (ttries) ttries.textContent = isRu ? 'Осталось попыток: 20' : 'Tries left: 20';
+          drawMap();
+        }
+
+        tc.addEventListener('click', (e) => {
+          if (over) return;
+          const rect = tc.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (tc.width / rect.width);
+          const y = (e.clientY - rect.top) * (tc.height / rect.height);
+          const d = Math.hypot(x - target.x, y - target.y);
+          triesLeft--;
+
+          let msg = '';
+          let color = '#64748b';
+          if (d < 15) {
+            over = true;
+            color = '#059669';
+            msg = isRu ? `Клад найден! Попыток: ${20 - triesLeft}` : `Found it in ${20 - triesLeft} tries!`;
+          } else if (triesLeft <= 0) {
+            over = true;
+            color = '#dc2626';
+            msg = isRu ? 'Попытки закончились – клад отмечен крестиком' : 'Out of tries – treasure marked with X';
+          } else if (d < 35) {
+            color = '#dc2626';
+            msg = isRu ? 'Обожжёшься! Очень близко' : 'Boiling hot!';
+          } else if (d < 70) {
+            color = '#ea580c';
+            msg = isRu ? 'Горячо' : 'Hot';
+          } else if (d < 120) {
+            color = '#d97706';
+            msg = isRu ? 'Тепло' : 'Warm';
+          } else if (d < 180) {
+            color = '#0284c7';
+            msg = isRu ? 'Холодно' : 'Cold';
+          } else {
+            color = '#334155';
+            msg = isRu ? 'Очень холодно' : 'Freezing';
+          }
+
+          marks.push({ x, y, color });
+          if (thint) thint.textContent = msg;
+          if (ttries) ttries.textContent = isRu ? `Осталось попыток: ${triesLeft}` : `Tries left: ${triesLeft}`;
+          drawMap();
+        });
+
+        treset?.addEventListener('click', resetTreasure);
+        resetTreasure();
+      }
+    }
+    initArchiveGames();
+    if (!window.__cxArchiveGamesBound) {
+      window.__cxArchiveGamesBound = true;
+      document.addEventListener('astro:page-load', initArchiveGames);
+    }
+  })();
+</script>

@@ -1,0 +1,52 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GlossaryProse from '../GlossaryProse.astro';
+import MetaRow from '../MetaRow.astro';
+import type { Lang } from '../../i18n/ui';
+import { ui, localizedPath, formatMonthYear, formatReadingTime } from '../../i18n/ui';
+import { annotateTerms } from '../../utils/glossary';
+import { fixTypography } from '../../utils/typography';
+
+interface Props {
+  entry: CollectionEntry<'radar'>;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const t = ui[lang];
+const { Content } = await render(entry);
+const { title, date, category, summary, readingTime } = entry.data;
+---
+
+<BaseLayout title={title} description={summary} lang={lang} wideHeader={false}>
+  <article class="wrap">
+    <header class="article-top">
+      <a class="article-back" href={localizedPath(lang, '/radar')}>{t.common.backToRadar}</a>
+      <MetaRow
+        items={[formatMonthYear(date, lang), t.categories[category], formatReadingTime(readingTime, lang)]}
+        lang={lang}
+        class="article-meta meta-accent"
+      />
+      <h1>{fixTypography(title, lang)}</h1>
+      <p class="article-dek" set:html={annotateTerms(summary, lang)} />
+      <div class="tip-legend">
+        {fixTypography(
+          lang === 'ru'
+            ? 'Если попадётся незнакомый термин с пунктирным подчёркиванием – наведите на него (или нажмите с телефона), чтобы увидеть короткое объяснение.'
+            : 'Hover or tap any dotted technical term for a quick plain-English explanation.',
+          lang
+        )}
+      </div>
+    </header>
+
+    <GlossaryProse lang={lang}>
+      <Content />
+    </GlossaryProse>
+
+    <div class="article-foot-nav">
+      <a class="nowrap-link" href={localizedPath(lang, '/radar')}>{t.common.backToRadar}</a>
+      <a class="nowrap-link" href={localizedPath(lang, '/about')}>{t.nav.about}{'\u00A0→'}</a>
+    </div>
+  </article>
+</BaseLayout>

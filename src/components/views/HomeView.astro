@@ -1,1 +1,237 @@
-placeholder
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MetaRow from '../MetaRow.astro';
+import type { Lang } from '../../i18n/ui';
+import { ui, localizedPath, formatMonthYear } from '../../i18n/ui';
+import { annotateTerms, annotateHtml } from '../../utils/glossary';
+import { fixTypography, splitMetaItems } from '../../utils/typography';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const notes = (await getCollection('radar', ({ data }) => data.lang === lang))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const projects = (await getCollection('lab', ({ data }) => data.lang === lang))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={t.siteName} description={t.siteTagline} lang={lang} wideHeader={true}>
+  <section class="hero-editorial">
+    <div class="wrap-wide hero-grid">
+      <div>
+        <MetaRow
+          items={lang === 'ru'
+            ? ['Дмитрий Ермолаев', 'Центральный университет', 'Москва']
+            : ['Dmitriy Ermolaev', 'Central University', 'Moscow']}
+          lang={lang}
+          class="hero-eyebrow"
+        />
+
+        {lang === 'ru' ? (
+          <>
+            <h1 class="hero-display">
+              Роботы, компьютерное зрение и <em>честные</em> разборы про ИИ
+            </h1>
+            <div class="intro-prose">
+              <p set:html={annotateHtml(
+                'Учусь на первом курсе «Прикладного ИИ» в Центральном университете. В ноябре 2026 года в составе сборной Центрального университета и команды МФТИ STARKIT занял 3-е место на международном турнире RoboCup Asia-Pacific в Макао на гуманоидных роботах Booster K1 – лично отвечал за аудит датасета из 811 кадров, восстановление обучаемого PyTorch-детектора из <span class="term" data-term="ONNX" data-tip="Open Neural Network Exchange – открытый переносимый формат готовой нейросети для быстрого запуска на бортовом компьютере робота.">ONNX</span> и двухэтапное дообучение бортового зрения (<span class="term" data-term="Val mAP@0.50" data-tip="Средняя точность детектора на отложенной валидации при перекрытии рамки ≥ 50%.">Val mAP@0.50</span> с 0.680 до 0.938, на тесте – 0.996).',
+                'ru'
+              )} />
+              <p>
+                На <em>CosmosX</em> собраны мои{' '}
+                <a href="/lab/">ML-, CV- и робототехнические проекты с кодом на GitHub и измеримыми результатами</a>,{' '}
+                <a href="/radar/">заметки про роботов, машинное обучение и экономику ИИ</a>,{' '}
+                <a href="/indexes/">справочник с проверенными источниками</a>, актуальное{' '}
+                <a href="/about/">резюме</a> и{' '}
+                <a href="/archive/">архив электроники 2021–2024</a>.
+              </p>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 class="hero-display">
+              Robotics, computer vision, and <em>grounded</em> notes on AI
+            </h1>
+            <div class="intro-prose">
+              <p set:html={annotateHtml(
+                'I am a first-year Applied AI undergrad at Central University in Moscow. In November 2026, our Central University team and MIPT STARKIT placed 3rd at RoboCup Asia-Pacific in Macao on Booster K1 humanoids – I personally owned the 811-frame dataset audit, reconstructing a trainable PyTorch YOLOX model from <span class="term" data-term="ONNX" data-tip="Open Neural Network Exchange – a portable inference format used to run trained neural networks onboard the robot.">ONNX</span>, and two-stage onboard detector fine-tuning (<span class="term" data-term="Val mAP@0.50" data-tip="Mean Average Precision at 50% overlap on held-out validation frames.">Val mAP@0.50</span> from 0.680 to 0.938, test 0.996).',
+                'en'
+              )} />
+              <p>
+                On <em>CosmosX</em> you will find my{' '}
+                <a href="/en/lab/">ML, computer vision, and robotics projects with GitHub code and measured metrics</a>,{' '}
+                <a href="/en/radar/">notes on robotics, ML, and AI economics</a>,{' '}
+                <a href="/en/indexes/">source-backed reference tables</a>, my{' '}
+                <a href="/en/about/">CV</a>, and the{' '}
+                <a href="/en/archive/">2021–2024 hardware archive</a>.
+              </p>
+            </div>
+          </>
+        )}
+
+        <div class="inline-links">
+          <a href="https://github.com/ermolaevdi" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://t.me/ermolaevdi" target="_blank" rel="noopener noreferrer">Telegram @ermolaevdi</a>
+          <a href="mailto:ermolaevdi08@gmail.com">ermolaevdi08@gmail.com</a>
+          <a href={lang === 'ru' ? '/downloads/Dmitriy_Ermolaev_CV_RU.pdf' : '/downloads/Dmitriy_Ermolaev_CV_EN.pdf'} download>
+            {lang === 'ru' ? t.common.downloadCvRu : t.common.downloadCvEn}
+          </a>
+          <a href={lang === 'ru' ? '/downloads/Dmitriy_Ermolaev_CV_EN.pdf' : '/downloads/Dmitriy_Ermolaev_CV_RU.pdf'} download>
+            {lang === 'ru' ? t.common.downloadCvEn : t.common.downloadCvRu}
+          </a>
+        </div>
+
+        <div class="tip-legend">
+          {fixTypography(
+            lang === 'ru'
+              ? 'Подсказка: на любой термин с пунктирным подчёркиванием можно навести мышкой (или нажать на телефоне) – откроется короткое объяснение простыми словами.'
+              : 'Tip: hover over (or tap on mobile) any dotted technical term to see a plain-English explanation.',
+            lang
+          )}
+        </div>
+      </div>
+
+      <aside class="hero-aside">
+        <img class="hero-portrait" src="/images/about/portrait.jpg" alt={t.authorName} loading="eager" />
+        <ul class="ledger">
+          <li>
+            <span class="ledger-key">{lang === 'ru' ? 'Сейчас' : 'Now'}</span>
+            <span class="ledger-val">
+              {fixTypography(
+                lang === 'ru'
+                  ? '1 курс · Центральный университет'
+                  : '1st year · Central University',
+                lang
+              )}
+            </span>
+          </li>
+          <li>
+            <span class="ledger-key">{lang === 'ru' ? 'Недавнее' : 'Recent'}</span>
+            <span class="ledger-val" set:html={annotateTerms(
+              lang === 'ru'
+                ? '3-е место RoboCup Макао (Booster K1)'
+                : '3rd place RoboCup Macao (Booster K1)',
+              lang
+            )} />
+          </li>
+          <li>
+            <span class="ledger-key">{lang === 'ru' ? 'Интересно' : 'Open to'}</span>
+            <span class="ledger-val" set:html={annotateTerms(
+              lang === 'ru'
+                ? 'ML, Data Scientist, AI Researcher, CV, Robotics, Data Analyst'
+                : 'ML, Data Scientist, AI Researcher, CV, Robotics, Data Analyst',
+              lang
+            )} />
+          </li>
+          <li>
+            <span class="ledger-key">{lang === 'ru' ? 'Обновлено' : 'Updated'}</span>
+            <span class="ledger-val mono" style="font-size: 0.8rem;">
+              {fixTypography(lang === 'ru' ? 'Декабрь 2026' : 'December 2026', lang)}
+            </span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap-wide">
+      <div class="block-head">
+        <h2 class="block-title">{fixTypography(lang === 'ru' ? 'Ключевые проекты' : 'Selected projects', lang)}</h2>
+        <a class="block-all" href={localizedPath(lang, '/lab')}>{t.common.allLab}{'\u00A0→'}</a>
+      </div>
+
+      <div class="project-list project-list--staggered">
+        {projects.map((p) => {
+          const href = localizedPath(lang, `/lab/${p.data.slugKey}`);
+          return (
+            <article class={p.data.cover ? 'project-row' : 'project-row-text'}>
+              {p.data.cover && (
+                <a class="project-thumb-wrap" href={href}>
+                  <img class="project-thumb" src={p.data.cover} alt={p.data.title} loading="lazy" />
+                </a>
+              )}
+              <div class="project-body">
+                <div class="project-head">
+                  <h3 class="project-title">
+                    <a href={href}>{fixTypography(p.data.title, lang)}</a>
+                  </h3>
+                  <span class="project-date">{fixTypography(p.data.period, lang)}</span>
+                </div>
+                <p class="project-desc" set:html={annotateTerms(p.data.summary, lang)} />
+                <MetaRow
+                  items={splitMetaItems(p.data.keyMetric)}
+                  link={p.data.github ? { label: 'GitHub ↗', href: p.data.github, external: true } : undefined}
+                  lang={lang}
+                  annotate={true}
+                  class="project-meta"
+                />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap-wide">
+      <div class="block-head">
+        <h2 class="block-title">{fixTypography(lang === 'ru' ? 'Заметки про роботов, ИИ и экономику' : 'Notes on robotics, AI & economics', lang)}</h2>
+        <a class="block-all" href={localizedPath(lang, '/radar')}>{t.common.allRadar}{'\u00A0→'}</a>
+      </div>
+
+      <ul class="post-list">
+        {notes.map((post) => (
+          <li>
+            <a class="post-row" href={localizedPath(lang, `/radar/${post.data.slugKey}`)}>
+              <span class="post-row-title">{fixTypography(post.data.title, lang)}</span>
+              <span class="post-row-meta">
+                <span class="post-row-topic">{t.categories[post.data.category]}</span>
+                <span>{formatMonthYear(post.data.date, lang)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap-wide" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem;">
+      <div>
+        <h2 class="block-title" style="margin-bottom: 0.6rem;">
+          {lang === 'ru' ? 'Справочник с источниками' : 'Source-backed tables'}
+        </h2>
+        <p class="secondary" style="margin: 0 0 0.7rem; font-size: 0.94rem;">
+          {fixTypography(
+            lang === 'ru'
+              ? 'Понятные разборы гуманоидных роботов, ИИ-инструментов для учёбы и кода и экономики внедрения ИИ – со ссылками на официальную документацию и исследования.'
+              : 'Clear breakdowns of humanoid robots, AI tools for study and coding, and AI rollout economics – every entry linked to official docs and primary reports.',
+            lang
+          )}
+        </p>
+        <a class="nowrap-link" href={localizedPath(lang, '/indexes')}>{t.common.allIndexes}{'\u00A0→'}</a>
+      </div>
+
+      <div>
+        <h2 class="block-title" style="margin-bottom: 0.6rem;">
+          {lang === 'ru' ? 'Архив 2021–2024' : 'Archive 2021–2024'}
+        </h2>
+        <p class="secondary" style="margin: 0 0 0.7rem; font-size: 0.94rem;" set:html={annotateTerms(
+          lang === 'ru'
+            ? 'Ранние устройства и увлечения CosmosX: спутниковая навигация GNSS, робот Robo Pi и сервер на Raspberry Pi, роботы на Arduino и ESP32, 6 игр на Python и браузерные «Змейка» и «Поиск сокровищ».'
+            : 'Early CosmosX builds & hobbies: U-blox GNSS tracker, Raspberry Pi 4 Robo Pi robot & local server, Arduino & ESP32 robots, 6 Python games, and playable browser Snake & Treasure Hunt.',
+          lang
+        )} />
+        <a class="nowrap-link" href={localizedPath(lang, '/archive')}>{t.nav.archive}{'\u00A0→'}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

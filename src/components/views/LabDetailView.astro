@@ -1,0 +1,76 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GlossaryProse from '../GlossaryProse.astro';
+import MetaRow from '../MetaRow.astro';
+import type { Lang } from '../../i18n/ui';
+import { ui, localizedPath } from '../../i18n/ui';
+import { annotateTerms } from '../../utils/glossary';
+import { fixTypography, splitMetaItems } from '../../utils/typography';
+
+interface Props {
+  entry: CollectionEntry<'lab'>;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const t = ui[lang];
+const { Content } = await render(entry);
+const { title, period, role, keyMetric, stack, github, summary } = entry.data;
+---
+
+<BaseLayout title={title} description={summary} lang={lang} wideHeader={false}>
+  <article class="wrap">
+    <header class="article-top">
+      <a class="article-back" href={localizedPath(lang, '/lab')}>{t.common.backToLab}</a>
+      <MetaRow
+        items={[period, ...splitMetaItems(role)]}
+        lang={lang}
+        class="article-meta"
+      />
+      <h1>{fixTypography(title, lang)}</h1>
+      <p class="article-dek" set:html={annotateTerms(summary, lang)} />
+      <MetaRow
+        items={splitMetaItems(keyMetric)}
+        lang={lang}
+        annotate={true}
+        class="mono meta-accent"
+        style="margin-top: 0.9rem; font-size: 0.82rem;"
+      />
+      <MetaRow
+        items={stack}
+        lang={lang}
+        annotate={true}
+        class="mono meta-accent"
+        style="margin-top: 0.35rem; font-size: 0.8rem;"
+      />
+      {github && (
+        <div class="inline-links" style="margin-top: 0.75rem; font-size: 0.88rem;">
+          <a href={github} target="_blank" rel="noopener noreferrer">
+            {fixTypography(lang === 'ru' ? 'Код и материалы на GitHub ↗' : 'Code & artifacts on GitHub ↗', lang)}
+          </a>
+        </div>
+      )}
+      <div class="tip-legend">
+        {fixTypography(
+          lang === 'ru'
+            ? 'Слова с пунктирным подчёркиванием – технические термины: наведите мышкой (или нажмите на телефоне), чтобы прочитать короткое пояснение. Фото и графики увеличиваются по клику.'
+            : 'Dotted terms have plain-English explanations on hover (or tap on mobile). Click any figure to zoom.',
+          lang
+        )}
+      </div>
+    </header>
+
+    <GlossaryProse lang={lang}>
+      <Content />
+    </GlossaryProse>
+
+    <div class="article-foot-nav">
+      <a class="nowrap-link" href={localizedPath(lang, '/lab')}>{t.common.backToLab}</a>
+      {github && (
+        <a class="nowrap-link" href={github} target="_blank" rel="noopener noreferrer">{'GitHub\u00A0↗'}</a>
+      )}
+      <a class="nowrap-link" href={localizedPath(lang, '/about')}>{t.nav.about}{'\u00A0→'}</a>
+    </div>
+  </article>
+</BaseLayout>

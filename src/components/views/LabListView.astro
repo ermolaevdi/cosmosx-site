@@ -1,0 +1,86 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MetaRow from '../MetaRow.astro';
+import type { Lang } from '../../i18n/ui';
+import { localizedPath } from '../../i18n/ui';
+import { annotateTerms } from '../../utils/glossary';
+import { fixTypography, splitMetaItems } from '../../utils/typography';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const projects = (await getCollection('lab', ({ data }) => data.lang === lang))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const copy = lang === 'ru'
+  ? {
+      title: 'Проекты',
+      lead: 'ML, компьютерное зрение, автономная робототехника и аналитика данных: зона моей личной ответственности, инженерные решения, ссылки на репозитории GitHub и измеримые результаты.',
+      archiveLine: 'Ранние устройства 2021–2024 годов, схемы и браузерные игры также сохранены в разделе',
+      archiveName: 'Архив 2021–2024'
+    }
+  : {
+      title: 'Projects',
+      lead: 'ML, computer vision, autonomous robotics, and data analytics: what I personally built and owned, engineering decisions, GitHub repositories, and measured results.',
+      archiveLine: 'Earlier 2021–2024 hardware builds, photos, and browser games also live in the',
+      archiveName: '2021–2024 Archive'
+    };
+---
+
+<BaseLayout title={copy.title} description={copy.lead} lang={lang} wideHeader={false}>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>{copy.title}</h1>
+      <p class="page-lead">{fixTypography(copy.lead, lang)}</p>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top: 1.8rem;">
+    <div class="wrap">
+      <div class="project-list project-list--staggered">
+        {projects.map((p) => {
+          const href = localizedPath(lang, `/lab/${p.data.slugKey}`);
+          return (
+            <article class={p.data.cover ? 'project-row' : 'project-row-text'}>
+              {p.data.cover && (
+                <a class="project-thumb-wrap" href={href}>
+                  <img class="project-thumb" src={p.data.cover} alt={p.data.title} loading="lazy" />
+                </a>
+              )}
+              <div class="project-body">
+                <div class="project-head">
+                  <h2 class="project-title">
+                    <a href={href}>{fixTypography(p.data.title, lang)}</a>
+                  </h2>
+                  <span class="project-date">{fixTypography(p.data.period, lang)}</span>
+                </div>
+                <p class="project-desc" set:html={annotateTerms(p.data.summary, lang)} />
+                <MetaRow
+                  items={splitMetaItems(p.data.keyMetric)}
+                  link={p.data.github ? { label: 'GitHub ↗', href: p.data.github, external: true } : undefined}
+                  lang={lang}
+                  annotate={true}
+                  class="project-meta"
+                />
+                <MetaRow
+                  items={p.data.stack}
+                  lang={lang}
+                  annotate={true}
+                  class="project-stack"
+                />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <p class="secondary" style="margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--border); font-size: 0.94rem;">
+        <span set:html={annotateTerms(copy.archiveLine, lang)} />{' '}
+        <a class="nowrap-link" href={localizedPath(lang, '/archive')}>{fixTypography(copy.archiveName, lang)}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

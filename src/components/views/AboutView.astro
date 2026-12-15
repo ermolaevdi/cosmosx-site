@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MetaRow from '../MetaRow.astro';
+import type { Lang } from '../../i18n/ui';
+import { ui } from '../../i18n/ui';
+import { cvData } from '../../data/cv';
+import { annotateTerms } from '../../utils/glossary';
+import { fixTypography, splitMetaItems } from '../../utils/typography';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const cv = cvData[lang];
+
+const totalAchievements = cv.topAchievements.length + cv.moreAchievements.length;
+
+const labels = lang === 'ru'
+  ? {
+      title: 'Обо мне',
+      expHead: 'Проекты и опыт',
+      eduHead: 'Образование',
+      achHead: 'Олимпиады, конкурсы и конференции',
+      achMore: `Показать все ${totalAchievements} достижений`,
+      skillsHead: 'Навыки и языки',
+      caseLink: 'Подробный разбор\u00A0→'
+    }
+  : {
+      title: 'About',
+      expHead: 'Experience & Projects',
+      eduHead: 'Education',
+      achHead: 'Olympiads, Competitions & Conferences',
+      achMore: `Show all ${totalAchievements} achievements`,
+      skillsHead: 'Technical Skills & Languages',
+      caseLink: 'Full write-up\u00A0→'
+    };
+---
+
+<BaseLayout title={labels.title} description={cv.roleLine} lang={lang} wideHeader={false}>
+  <section>
+    <div class="wrap about-top">
+      <div>
+        <MetaRow
+          items={splitMetaItems(cv.updatedLabel)}
+          lang={lang}
+          class="mono muted"
+          style="margin: 0 0 0.45rem; font-size: 0.78rem;"
+        />
+        <h1 class="serif" style="margin: 0 0 0.45rem; font-size: clamp(1.75rem, 3.4vw, 2.3rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em;">
+          {cv.fullName}
+        </h1>
+        <MetaRow
+          items={splitMetaItems(cv.roleLine)}
+          lang={lang}
+          annotate={true}
+          class="secondary"
+          style="margin: 0 0 1.05rem; font-size: 0.96rem;"
+        />
+
+        <div class="inline-links no-print" style="margin-bottom: 1.45rem;">
+          <a href="/downloads/Dmitriy_Ermolaev_CV_RU.pdf" download>{t.common.downloadCvRu}</a>
+          <a href="/downloads/Dmitriy_Ermolaev_CV_EN.pdf" download>{t.common.downloadCvEn}</a>
+          <a href={cv.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={cv.telegramUrl} target="_blank" rel="noopener noreferrer">{`Telegram\u00A0${cv.telegram}`}</a>
+          <a href={`mailto:${cv.email}`}>{cv.email}</a>
+        </div>
+
+        <div class="intro-prose" style="margin-bottom: 0;">
+          {cv.story.map((p) => <p set:html={annotateTerms(p, lang)} />)}
+        </div>
+      </div>
+
+      <img class="about-photo" src="/images/about/portrait.jpg" alt={cv.fullName} loading="eager" />
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <h2 class="block-title">{labels.expHead}</h2>
+      </div>
+
+      {cv.experience.map((item) => (
+        <div class="cv-entry">
+          <div class="cv-head">
+            <h3 set:html={annotateTerms(item.org, lang)} />
+            <span class="cv-period mono muted">{fixTypography(item.period, lang)}</span>
+          </div>
+          <MetaRow
+            items={[item.title, ...splitMetaItems(item.place)]}
+            lang={lang}
+            annotate={true}
+            class="cv-role"
+          />
+          <ul class="cv-bullets">
+            {item.bullets.map((b) => <li set:html={annotateTerms(b, lang)} />)}
+          </ul>
+          {(item.link || item.github) && (
+            <div class="inline-links no-print" style="margin-top: 0.55rem; font-size: 0.88rem;">
+              {item.link && <a class="nowrap-link" href={item.link}>{labels.caseLink}</a>}
+              {item.github && (
+                <a class="nowrap-link" href={item.github} target="_blank" rel="noopener noreferrer">{'GitHub\u00A0↗'}</a>
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <h2 class="block-title">{labels.eduHead}</h2>
+      </div>
+
+      {cv.education.map((edu) => (
+        <div class="cv-entry">
+          <div class="cv-head">
+            <h3>{fixTypography(edu.org, lang)}</h3>
+            <span class="cv-period mono muted">{fixTypography(edu.period, lang)}</span>
+          </div>
+          <p class="cv-role" set:html={annotateTerms(edu.title, lang)} />
+          <ul class="cv-bullets">
+            {edu.bullets.map((b) => (
+              <li>
+                <span set:html={annotateTerms(b.text, lang)} />
+                {b.github && (
+                  <>
+                    {' '}
+                    <a href={b.github} target="_blank" rel="noopener noreferrer" class="mono nowrap-link" style="font-size: 0.82rem;">{'GitHub\u00A0↗'}</a>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <h2 class="block-title">{labels.skillsHead}</h2>
+      </div>
+
+      <ul class="plain-list" style="list-style: none; padding-left: 0;">
+        {cv.skills.map((s) => (
+          <li style="margin-bottom: 0.55rem;">
+            <strong style="color: var(--text);">{s.label}:</strong> <span set:html={annotateTerms(s.value, lang)} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head">
+        <h2 class="block-title">{labels.achHead}</h2>
+      </div>
+
+      <ul class="plain-list">
+        {cv.topAchievements.map((a) => <li set:html={annotateTerms(a, lang)} />)}
+      </ul>
+
+      <details class="more-list">
+        <summary>{fixTypography(labels.achMore, lang)}</summary>
+        <ul class="plain-list" style="margin-top: 0.65rem;">
+          {cv.moreAchievements.map((a) => <li set:html={annotateTerms(a, lang)} />)}
+        </ul>
+      </details>
+    </div>
+  </section>
+</BaseLayout>

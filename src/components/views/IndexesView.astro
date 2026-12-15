@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Lang } from '../../i18n/ui';
+import { ui } from '../../i18n/ui';
+import { humanoidsIndex, aiToolsIndex, economicsIndex, sectionIntros } from '../../data/indexes';
+import { annotateTerms } from '../../utils/glossary';
+import { fixTypography } from '../../utils/typography';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const copy = lang === 'ru'
+  ? {
+      title: 'Справочник',
+      lead: 'Разборы гуманоидных роботов, ИИ-инструментов и экономики ИИ: что это простыми словами, откуда взят каждый вывод и ссылки только на проверенные официальные первоисточники.',
+      tab1: '1. Гуманоиды и Physical AI',
+      tab2: '2. ИИ-инструменты (учёба и код)',
+      tab3: '3. Экономика ИИ',
+      handsOn: 'личный опыт',
+      sourcesLabel: 'Первоисточники:',
+      basisLabel: 'Откуда вывод:',
+      whatLabel: 'Что это такое',
+      specsLabel: 'Технологии и стек',
+      takeawayLabel: 'Вывод и ограничения',
+      helpsLabel: 'Где реально помогает',
+      riskLabel: 'Главный риск',
+      costLabel: 'На что уходят деньги',
+      paybackLabel: 'Как проверяется окупаемость',
+      emptySearch: 'По этому запросу в текущей вкладке ничего не найдено.'
+    }
+  : {
+      title: 'Reference Tables',
+      lead: 'Plain-language breakdowns of humanoid robots, AI tools, and AI economics – explaining what each item is, where every conclusion comes from, and linking straight to verified official sources.',
+      tab1: '1. Humanoids & Physical AI',
+      tab2: '2. AI Tools (Study & Code)',
+      tab3: '3. AI Economics',
+      handsOn: 'hands-on',
+      sourcesLabel: 'Primary sources:',
+      basisLabel: 'Basis:',
+      whatLabel: 'What it is',
+      specsLabel: 'Tech & stack',
+      takeawayLabel: 'Takeaway & limits',
+      helpsLabel: 'Where it helps',
+      riskLabel: 'Main risk',
+      costLabel: 'Cost driver',
+      paybackLabel: 'Payback signal',
+      emptySearch: 'No matching entries found in this tab.'
+    };
+
+const localizeInternal = (url: string) => {
+  if (url.startsWith('http')) return url;
+  return lang === 'en' ? `/en${url}` : url;
+};
+
+const sourceLabel = (label: string | { ru: string; en: string }) =>
+  typeof label === 'string' ? label : label[lang];
+
+const formatSourceText = (s: { label: string | { ru: string; en: string }; url: string }) =>
+  fixTypography(`${sourceLabel(s.label)}${s.url.startsWith('http') ? '\u00A0↗' : ''}`, lang);
+---
+
+<BaseLayout title={copy.title} description={copy.lead} lang={lang} wideHeader={true}>
+  <section class="page-head">
+    <div class="wrap-wide">
+      <h1>{copy.title}</h1>
+      <p class="page-lead" style="max-width: 72ch;">
+        {fixTypography(copy.lead, lang)}
+      </p>
+      <div class="tip-legend">
+        {fixTypography(
+          lang === 'ru'
+            ? 'Подсказка: на любой технический термин с пунктирным подчёркиванием можно навести мышкой (или нажать на телефоне) – откроется короткое объяснение простыми словами.'
+            : 'Tip: hover over (or tap on mobile) any dotted technical term to open a plain-English explanation.',
+          lang
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-bottom: 2rem;">
+    <div class="wrap-wide">
+      <div class="tab-bar tab-bar--stack-mobile" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="humanoids">{copy.tab1}</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tools">{copy.tab2}</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="economics">{copy.tab3}</button>
+      </div>
+
+      <input
+        id="index-search"
+        class="search-line"
+        type="search"
+        placeholder={t.common.searchPlaceholder}
+      />
+
+      <!-- ==================== TAB 1: HUMANOIDS ==================== -->
+      <div class="index-panel" data-panel="humanoids">
+        <div class="ref-intro" set:html={annotateTerms(sectionIntros.humanoids[lang], lang)} />
+
+        <!-- Desktop Table -->
+        <div class="ref-desktop-wrap">
+          <table class="ref-desktop-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">{lang === 'ru' ? 'Платформа' : 'Platform'}</th>
+                <th style="width: 24%;">{copy.whatLabel}</th>
+                <th style="width: 24%;">{copy.specsLabel}</th>
+                <th style="width: 28%;">{copy.takeawayLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {humanoidsIndex.map((row) => (
+                <tr class="searchable-row">
+                  <td>
+                    <strong>{row.name}</strong><br />
+                    <span class="mono muted" style="font-size: 0.76rem;">{row.company}</span>
+                    {row.handsOn && <div><span class="note-tag">[{copy.handsOn}]</span></div>}
+                    <div class="source-links">
+                      {row.sources.map((s) => (
+                        <a href={localizeInternal(s.url)} target={s.url.startsWith('http') ? '_blank' : undefined} rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                          {formatSourceText(s)}
+                        </a>
+                      ))}
+                    </div>
+                  </td>
+                  <td set:html={annotateTerms(row.whatIsIt[lang], lang)} />
+                  <td>
+                    <div set:html={annotateTerms(row.specs[lang], lang)} />
+                    <div class="muted" style="margin-top: 0.45rem; font-size: 0.82rem;">
+                      <strong>{copy.basisLabel}</strong> <span set:html={annotateTerms(row.basis[lang], lang)} />
+                    </div>
+                  </td>
+                  <td set:html={annotateTerms(row.takeaway[lang], lang)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Dossier Cards -->
+        <div class="ref-mobile-cards">
+          {humanoidsIndex.map((row) => (
+            <article class="ref-card searchable-row">
+              <div class="ref-card-head">
+                <h2 class="ref-card-title">{row.name}</h2>
+                <span class="mono muted" style="font-size: 0.78rem;">{row.company}</span>
+              </div>
+              {row.handsOn && <span class="note-tag">[{copy.handsOn}]</span>}
+              <p class="ref-card-block"><span class="ref-card-label">{copy.whatLabel}</span><span set:html={annotateTerms(row.whatIsIt[lang], lang)} /></p>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.specsLabel}</span><span set:html={annotateTerms(row.specs[lang], lang)} /></p>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.takeawayLabel}</span><span set:html={annotateTerms(row.takeaway[lang], lang)} /></p>
+              <p class="ref-card-block" style="font-size: 0.84rem;"><span class="ref-card-label">{copy.basisLabel}</span><span set:html={annotateTerms(row.basis[lang], lang)} /></p>
+              <div class="source-links">
+                {row.sources.map((s) => (
+                  <a href={localizeInternal(s.url)} target={s.url.startsWith('http') ? '_blank' : undefined} rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                    {formatSourceText(s)}
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: AI TOOLS ==================== -->
+      <div class="index-panel" data-panel="tools" style="display: none;">
+        <div class="ref-intro" set:html={annotateTerms(sectionIntros.tools[lang], lang)} />
+
+        <div class="ref-desktop-wrap">
+          <table class="ref-desktop-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">{lang === 'ru' ? 'Инструмент' : 'Tool'}</th>
+                <th style="width: 25%;">{copy.whatLabel}</th>
+                <th style="width: 24%;">{copy.helpsLabel}</th>
+                <th style="width: 26%;">{copy.riskLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {aiToolsIndex.map((row) => (
+                <tr class="searchable-row">
+                  <td>
+                    <strong set:html={annotateTerms(row.name[lang], lang)} /><br />
+                    <span class="muted" style="font-size: 0.8rem;" set:html={annotateTerms(row.category[lang], lang)} /><br />
+                    <span class="note-tag">[{t.verdicts[row.verdict]}]</span>
+                    <div class="source-links">
+                      {row.sources.map((s) => (
+                        <a href={localizeInternal(s.url)} target={s.url.startsWith('http') ? '_blank' : undefined} rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                          {formatSourceText(s)}
+                        </a>
+                      ))}
+                    </div>
+                  </td>
+                  <td>
+                    <div set:html={annotateTerms(row.whatIsIt[lang], lang)} />
+                    <div class="muted" style="margin-top: 0.45rem; font-size: 0.82rem;">
+                      <strong>{copy.basisLabel}</strong> <span set:html={annotateTerms(row.basis[lang], lang)} />
+                    </div>
+                  </td>
+                  <td set:html={annotateTerms(row.whenHelps[lang], lang)} />
+                  <td set:html={annotateTerms(row.risk[lang], lang)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ref-mobile-cards">
+          {aiToolsIndex.map((row) => (
+            <article class="ref-card searchable-row">
+              <div class="ref-card-head">
+                <h2 class="ref-card-title" set:html={annotateTerms(row.name[lang], lang)} />
+                <span class="note-tag">[{t.verdicts[row.verdict]}]</span>
+              </div>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.whatLabel}</span><span set:html={annotateTerms(row.whatIsIt[lang], lang)} /></p>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.helpsLabel}</span><span set:html={annotateTerms(row.whenHelps[lang], lang)} /></p>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.riskLabel}</span><span set:html={annotateTerms(row.risk[lang], lang)} /></p>
+              <p class="ref-card-block" style="font-size: 0.84rem;"><span class="ref-card-label">{copy.basisLabel}</span><span set:html={annotateTerms(row.basis[lang], lang)} /></p>
+              <div class="source-links">
+                {row.sources.map((s) => (
+                  <a href={localizeInternal(s.url)} target={s.url.startsWith('http') ? '_blank' : undefined} rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                    {formatSourceText(s)}
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: AI ECONOMICS ==================== -->
+      <div class="index-panel" data-panel="economics" style="display: none;">
+        <div class="ref-intro" set:html={annotateTerms(sectionIntros.economics[lang], lang)} />
+
+        <div class="ref-desktop-wrap">
+          <table class="ref-desktop-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">{lang === 'ru' ? 'Сценарий' : 'Scenario'}</th>
+                <th style="width: 24%;">{copy.whatLabel}</th>
+                <th style="width: 24%;">{copy.costLabel}</th>
+                <th style="width: 27%;">{copy.paybackLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {economicsIndex.map((row) => (
+                <tr class="searchable-row">
+                  <td>
+                    <strong set:html={annotateTerms(row.scenario[lang], lang)} /><br />
+                    <span class="note-tag">[{t.verdicts[row.verdict]}]</span>
+                    <div class="source-links">
+                      {row.sources.map((s) => (
+                        <a href={localizeInternal(s.url)} target={s.url.startsWith('http') ? '_blank' : undefined} rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                          {formatSourceText(s)}
+                        </a>
+                      ))}
+                    </div>
+                  </td>
+                  <td>
+                    <div set:html={annotateTerms(row.whatIsIt[lang], lang)} />
+                    <div class="muted" style="margin-top: 0.45rem; font-size: 0.82rem;">
+                      <strong>{copy.basisLabel}</strong> <span set:html={annotateTerms(row.basis[lang], lang)} />
+                    </div>
+                  </td>
+                  <td set:html={annotateTerms(row.costDriver[lang], lang)} />
+                  <td set:html={annotateTerms(row.paybackSignal[lang], lang)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ref-mobile-cards">
+          {economicsIndex.map((row) => (
+            <article class="ref-card searchable-row">
+              <div class="ref-card-head">
+                <h2 class="ref-card-title" set:html={annotateTerms(row.scenario[lang], lang)} />
+                <span class="note-tag">[{t.verdicts[row.verdict]}]</span>
+              </div>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.whatLabel}</span><span set:html={annotateTerms(row.whatIsIt[lang], lang)} /></p>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.costLabel}</span><span set:html={annotateTerms(row.costDriver[lang], lang)} /></p>
+              <p class="ref-card-block"><span class="ref-card-label">{copy.paybackLabel}</span><span set:html={annotateTerms(row.paybackSignal[lang], lang)} /></p>
+              <p class="ref-card-block" style="font-size: 0.84rem;"><span class="ref-card-label">{copy.basisLabel}</span><span set:html={annotateTerms(row.basis[lang], lang)} /></p>
+              <div class="source-links">
+                {row.sources.map((s) => (
+                  <a href={localizeInternal(s.url)} target={s.url.startsWith('http') ? '_blank' : undefined} rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                    {formatSourceText(s)}
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <p id="index-empty" class="muted" style="display: none; margin-top: 1.1rem; font-size: 0.94rem;">
+        {copy.emptySearch}
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    function initIndexTabs() {
+      const tabBtns = document.querySelectorAll('[data-tab]');
+      const panels = document.querySelectorAll('[data-panel]');
+      const searchInput = document.getElementById('index-search');
+      if (!tabBtns.length) return;
+
+      function applySearchFilter() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        const activePanel = document.querySelector('.index-panel:not([style*="display: none"])');
+        const emptyEl = document.getElementById('index-empty');
+        document.querySelectorAll('.index-panel').forEach((panel) => {
+          const desktopRows = panel.querySelectorAll('.ref-desktop-table .searchable-row');
+          const mobileCards = panel.querySelectorAll('.ref-mobile-cards .searchable-row');
+          let visibleDesktop = 0;
+          desktopRows.forEach((row) => {
+            const match = !q || (row.textContent || '').toLowerCase().includes(q);
+            row.style.display = match ? '' : 'none';
+            if (match) visibleDesktop++;
+          });
+          let visibleMobile = 0;
+          mobileCards.forEach((card) => {
+            const match = !q || (card.textContent || '').toLowerCase().includes(q);
+            card.style.display = match ? '' : 'none';
+            if (match) visibleMobile++;
+          });
+          const table = panel.querySelector('.ref-desktop-table');
+          if (table) table.style.display = visibleDesktop === 0 ? 'none' : '';
+          if (panel === activePanel && emptyEl) {
+            const hasAny = window.matchMedia('(max-width: 860px)').matches ? visibleMobile > 0 : visibleDesktop > 0;
+            emptyEl.style.display = hasAny ? 'none' : 'block';
+          }
+        });
+      }
+
+      tabBtns.forEach((btn) => {
+        if (btn.dataset.boundTab) return;
+        btn.dataset.boundTab = '1';
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          if (btn.classList.contains('active')) return;
+          tabBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          panels.forEach((p) => {
+            const isTarget = p.getAttribute('data-panel') === target;
+            if (isTarget) {
+              p.style.display = '';
+              p.classList.remove('cx-panel-enter');
+              void p.offsetWidth;
+              p.classList.add('cx-panel-enter');
+            } else {
+              p.style.display = 'none';
+              p.classList.remove('cx-panel-enter');
+            }
+          });
+          applySearchFilter();
+        });
+      });
+
+      if (searchInput && !searchInput.dataset.boundSearch) {
+        searchInput.dataset.boundSearch = '1';
+        searchInput.addEventListener('input', applySearchFilter);
+      }
+    }
+    initIndexTabs();
+    if (!window.__cxIndexTabsBound) {
+      window.__cxIndexTabsBound = true;
+      document.addEventListener('astro:page-load', initIndexTabs);
+    }
+  })();
+</script>
